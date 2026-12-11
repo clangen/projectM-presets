@@ -1,0 +1,135 @@
+MILKDROP_PRESET_VERSION=201
+PSVERSION=2
+PSVERSION_WARP=0
+PSVERSION_COMP=2
+[preset00]
+// signal poles pass a low snowy horizon.
+fRating=4
+fGammaAdj=1
+fDecay=0.955
+fWaveAlpha=0
+bTexWrap=0
+warp=0
+zoom=1
+sx=1
+sy=1
+cx=0.5
+cy=0.5
+mv_a=0
+fZoomExponent=1
+// every major onset changes exposure. selected hits tear the scene vertically. rearm only after the transient falls away.
+per_frame_init_1=last=-10;clockprev=-1;elapsed=0;sceneclock=0;moonpos=.58;moontarget=.58;moonstep=0;moonlast=time;env=0;armed=1;heading=1;strongarmed=1;recent=0;tearat=-100;turnedat=time-2;seed=0;look=2;travel=0;peak=0;lowprev=0;midprev=0;
+per_frame_1=dt=if(below(clockprev,0),0,min(0.1,max(0,time-clockprev)));clockprev=time;elapsed=elapsed+dt;phase=min(1,max(0,0.5+0.8*cos(elapsed*0.174532925)));q19=(1+2*phase*phase*(3-2*phase))/3;q17=dt*q19;sceneclock=sceneclock+q17;q18=sceneclock;
+per_frame_2=low=max(0,bass-bass_att);middle=max(0,mid-mid_att);onset=max(low,0.48*low+0.60*middle);
+per_frame_3=peak=max(onset,peak*exp(-dt*1.1));gate=max(0.25,0.53*peak);
+per_frame_4=armed=max(armed,below(onset,max(0.11,0.27*peak)));rising=max(above(bass,lowprev),above(mid,midprev)*above(low,0.10));hit=armed*rising*above(onset,gate)*above(time-last,0.21);lowprev=bass;midprev=mid;
+per_frame_5=look=look+hit;look=look-10*above(look,9);armed=armed*(1-hit);last=if(hit,time,last);q4=min(4,time-last);
+per_frame_6=moonhit=hit*above(onset,max(.60,1.35*gate))*above(time-moonlast,4.0);moonlast=if(moonhit,time,moonlast);moonstep=moonstep+moonhit;moonphase=moonstep*.381966;moonphase=moonphase-int(moonphase);moontarget=if(moonhit,if(below(moonphase,.5),-1,1)*(.30+.94*abs(moonphase-.5)),moontarget);moonpos=moonpos+(moontarget-moonpos)*(1-exp(-dt*.85));q20=moonpos;env=max(min(1,onset*1.8),env*exp(-dt*8));q1=env;q2=min(1,1.8*middle);q3=min(1,2*max(0,treb-treb_att));
+per_frame_7=tear=hit*above(onset,1.10*gate)*max(equal(look,5),equal(look,0));tearat=if(tear,sceneclock,tearat);seed=if(tear,seed+1,seed);age=0.67*(sceneclock-tearat);
+per_frame_8=strongarmed=max(strongarmed,below(low,0.30));reverse=strongarmed*above(low,max(1.35,recent*1.18))*above(bass,2.25)*above(time-turnedat,3.0);strongarmed=strongarmed*(1-reverse);recent=max(low,recent*exp(-dt*0.20));heading=if(reverse,-heading,heading);turnedat=if(reverse,time,turnedat);
+per_frame_9=q14=min(1,max(0,age/0.32))*exp(-0.26*max(0,age-3.0));q15=seed;q16=min(1,max(0,(age-3.0)/2.30));
+per_frame_10=q10=look;q11=int(look/2);speed=0.20+2.25*(0.5+0.5*sin(look*2.31+0.7))^2;q7=heading;q8=(1-heading)/2;travel=travel+0.615*q17*heading*speed*(0.65+3.6*q1+0.85*q2);q6=travel;
+per_frame_11=q5=0.5+0.5*sin(sceneclock*0.093);q12=0.5+0.5*cos(look*1.87);q13=0.5+0.5*sin(look*2.73);decay=max(0.972+0.018*q12,0.91+0.087*sqrt(q14));decay=decay^q19;
+per_frame_12=lightphase=min(1,max(0,0.5+0.70*cos(elapsed*0.065449847)));q21=lightphase*lightphase*(3-2*lightphase);
+per_pixel_1=slicenum=int(x*23);stripe=sin(slicenum*12.3+q15*2.17);dx=0.615*q19*q7*(0.009+0.033*q1);dy=-0.0004422*q19*q16+0.4422*q17*q14*stripe*(0.36+0.64*abs(stripe));
+wavecode_0_enabled=1
+wavecode_0_samples=480
+wavecode_0_bSpectrum=0
+wavecode_0_bUseDots=0
+wavecode_0_bDrawThick=1
+wavecode_0_bAdditive=0
+wavecode_0_scaling=1
+wavecode_0_smoothing=0.56
+wavecode_0_r=1
+wavecode_0_g=0
+wavecode_0_b=0
+wavecode_0_a=0.8
+wave_0_per_point1=u=sample;v=2*u-1;t=6.2831853*u;w=max(-1,min(1,value1));
+wave_0_per_point2=x=u;y=0.36+0.065*sin(4*u+q18*0.17)+0.028*sin(13*u-q18*0.29)+0.035*w+0.06*q1;
+wave_0_per_point3=a=0.47+0.34*q1+0.15*q3;
+wavecode_1_enabled=1
+wavecode_1_samples=480
+wavecode_1_bSpectrum=0
+wavecode_1_bUseDots=0
+wavecode_1_bDrawThick=0
+wavecode_1_bAdditive=0
+wavecode_1_scaling=1
+wavecode_1_smoothing=0.56
+wavecode_1_r=0
+wavecode_1_g=0
+wavecode_1_b=1
+wavecode_1_a=0.8
+wave_1_per_point1=u=sample;v=2*u-1;t=6.2831853*u;w=max(-1,min(1,value1));
+wave_1_per_point2=x=0.78+0.016*v+0.003*w;y=0.38+u*(0.11+0.36*exp(-4*q4));
+wave_1_per_point3=a=0.47+0.34*q1+0.15*q3;
+comp_1=`shader_body
+comp_2=`{
+comp_3=`float2 sweep=float2(q7*(.034+.065*q1),q14*.12144*sin(floor(uv.x*23.)*12.3+q15*2.17));
+comp_4=`float3 sceneSum=0.; float3 trailSum=0.;
+comp_5=`float2 farPos=(uv-.5)*float2(2.*aspect.x/aspect.y,-2.);
+comp_6=`float3 sight=normalize(float3(farPos.x,farPos.y,1.25));
+comp_7=`float elevation=atan2(sight.y,sight.z); float latitude=asin(sight.x);
+comp_8=`float star=0.;
+comp_9=`for (int layer=0; layer<3; layer++) {
+comp_10=`float depth=float(layer)*.5; float parallax=.49+1.02*depth;
+comp_11=`float pitch=q18*(.0145+.0175*depth); float around=96.-20.*depth;
+comp_12=`float2 field=float2((elevation-pitch)*around/6.2831853,(latitude-(q18*.0324+q6*.0336)*parallax/1.25)*around*.159155)+float2(37.1,71.3)*depth;
+comp_13=`float2 cell=floor(field); cell.x-=around*floor(cell.x/around);
+comp_14=`float3 hash=frac(float3(cell.x,cell.y,cell.x)*float3(.1031,.11369,.13787));
+comp_15=`hash+=dot(hash,hash.yzx+19.19);
+comp_16=`float3 seed=frac((hash.xxy+hash.yzz)*hash.zyx);
+comp_17=`float2 local=frac(field)-(.16+.68*seed.xy); local.x*=cos(latitude);
+comp_18=`float radius=length(local); float magnitude=frac(seed.x*31.7+seed.y*79.3);
+comp_19=`star+=step(lerp(.90,.86,depth),seed.z)*(1.-smoothstep(.002,(.043+.018*magnitude)*lerp(.89,1.12,depth),radius))*(.065+.54*pow(magnitude,3.5))*lerp(.63,1.07,depth);
+comp_20=`}
+comp_21=`float starMask=0.;
+comp_22=`for (int tap=0; tap<12; tap++) {
+comp_23=`float shutter=(float(tap)+.5)/12.; float weight=1.5-shutter;
+comp_24=`float2 at=saturate(uv+sweep*shutter);
+comp_25=`float2 p=(at-.5)*float2(2.*aspect.x/aspect.y,-2.);
+comp_26=`float lane=floor(at.x*23.); float split=sin(lane*12.3+q15*2.17); p.y+=1.32*q14*split*(.096+.184*abs(split)); float grain=tex2D(sampler_noise_lq,at*.88+float2(q18*.008,0.)).x;
+comp_27=`float3 c;
+comp_28=`float ridge=.04+.13*sin(p.x*1.5-q6*.12)+.06*sin(p.x*4.7-q6*.28);
+comp_29=`float sky=smoothstep(ridge-.02,ridge+.02,p.y);
+comp_30=`float moonX=q20; float moon=length(p-float2(moonX,.49-.18*q8));
+comp_31=`c=lerp(float3(.05,.105,.12)*lerp(.90,.48,smoothstep(0.,.85,ridge-p.y)),float3(.23,.31,.35)*lerp(.91,.31,smoothstep(0.,.95,p.y-ridge)),sky)*(.55+.45*grain)*lerp(1.,.57+.51*exp(-.96*(p.x-moonX)*(p.x-moonX)-1.3*abs(p.y-ridge)),q21);
+comp_32=`c+=sky*lerp(float3(.62,.66,.58),float3(.69,.73,.64),q21)*(1.-smoothstep(.07+.035*q11+.075*q8,.078+.035*q11+.075*q8,moon))*(.55+.45*grain);
+comp_33=`float trackPos=(p.x-q6*.85)*.81; float cellId=floor(trackPos);
+comp_34=`float postPos=cellId+.5+.22*sin(cellId*2.37+.4); float pole=trackPos-postPos;
+comp_35=`float neighbor=cellId+(pole<0. ? -1. : 1.); float nextPos=neighbor+.5+.22*sin(neighbor*2.37+.4);
+comp_36=`float span=saturate(pole/(nextPos-postPos)); float top=.48+.13*sin(cellId*1.73+.9);
+comp_37=`float wire=lerp(top,.48+.13*sin(neighbor*1.73+.9),span)-.46*span*(1.-span)+.015*q1*sin(3.14159*span);
+comp_38=`float silhouette=max(exp(-100.*abs(pole))*step(p.y,top+.045),exp(-240.*abs(p.y-wire)));
+comp_39=`starMask+=weight*sky*(1.-silhouette)*smoothstep(.078+.035*q11+.075*q8,.088+.035*q11+.075*q8,moon);
+comp_40=`c*=1.-.96*silhouette;
+comp_41=`float2 snow=p*float2(47.,31.)+float2(-q6*8.+p.y*(12.-24.*q8),q18*1.34);
+comp_42=`float fleck=frac(sin(dot(floor(snow),float2(17.3,53.7)))*4375.);
+comp_43=`c+=float3(.57,.69,.68)*step(.96,fleck)*exp(-9.*length(frac(snow)-.5))*(.45+q3);
+comp_44=`sceneSum+=weight*c; trailSum+=weight*tex2D(sampler_main,at).xyz;
+comp_45=`}
+comp_46=`float3 c=sceneSum/12.; float3 trail=trailSum/12.;
+comp_47=`float3 pigment=float3(0.286,0.404,0.482); float3 highlightInk=float3(0.906,0.965,1.000); float3 ridgeInk=float3(0.271,0.604,0.671); float3 poleInk=float3(0.902,0.608,0.412);
+comp_48=`if (q10>0.5) { pigment=float3(0.627,0.294,0.271); highlightInk=float3(1.000,0.816,0.604); ridgeInk=float3(0.337,0.533,0.588); poleInk=float3(0.906,0.690,0.412); }
+comp_49=`if (q10>1.5) { pigment=float3(0.322,0.439,0.404); highlightInk=float3(0.773,0.941,0.808); ridgeInk=float3(0.380,0.612,0.671); poleInk=float3(0.776,0.549,0.467); }
+comp_50=`if (q10>2.5) { pigment=float3(0.455,0.322,0.537); highlightInk=float3(1.000,0.878,0.980); ridgeInk=float3(0.412,0.549,0.682); poleInk=float3(0.835,0.545,0.459); }
+comp_51=`if (q10>3.5) { pigment=float3(0.294,0.384,0.588); highlightInk=float3(0.710,0.863,1.000); ridgeInk=float3(0.443,0.561,0.686); poleInk=float3(0.878,0.671,0.447); }
+comp_52=`if (q10>4.5) { pigment=float3(0.643,0.416,0.220); highlightInk=float3(1.000,0.945,0.722); ridgeInk=float3(0.322,0.588,0.604); poleInk=float3(0.812,0.533,0.471); }
+comp_53=`if (q10>5.5) { pigment=float3(0.208,0.420,0.471); highlightInk=float3(0.608,0.914,0.925); ridgeInk=float3(0.447,0.545,0.725); poleInk=float3(0.882,0.655,0.475); }
+comp_54=`if (q10>6.5) { pigment=float3(0.529,0.286,0.345); highlightInk=float3(1.000,0.765,0.745); ridgeInk=float3(0.349,0.557,0.588); poleInk=float3(0.863,0.690,0.471); }
+comp_55=`if (q10>7.5) { pigment=float3(0.396,0.392,0.482); highlightInk=float3(0.906,0.859,1.000); ridgeInk=float3(0.427,0.624,0.639); poleInk=float3(0.843,0.604,0.475); }
+comp_56=`if (q10>8.5) { pigment=float3(0.408,0.455,0.510); highlightInk=float3(1.000,0.973,0.902); ridgeInk=float3(0.396,0.584,0.612); poleInk=float3(0.812,0.533,0.455); }
+comp_57=`c+=float3(.78,.86,1.)*star*(starMask/12.)*smoothstep(.0,.44,farPos.y+.05);
+comp_58=`float ridgeEcho=trail.r; float poleEcho=trail.b;
+comp_59=`trail=ridgeEcho*float3(.34,.52,.53)+poleEcho*float3(.76,.82,.72);
+comp_60=`float3 base=c+trail/(1.+2.5*trail)*(.24+.49*q12+.18*q1+1.8*q14);
+comp_61=`float energy=.42*max(base.r,max(base.g,base.b))+.58*dot(base,float3(.28,.55,.17));
+comp_62=`float tone=max(0.,energy-(.039+.059*q13))*(1.44+1.05*q12+.56*q1);
+comp_63=`float bodyLight=pow(smoothstep(lerp(.005,.008,q21),lerp(.42,.44,q21)+.19*q13,tone),1.+.21*q21);
+comp_64=`float shine=smoothstep(lerp(.18+.14*q13,.28+.13*q13,q21),lerp(1.04+.22*q13,.95+.21*q13,q21),tone);
+comp_65=`float3 ink=pigment*lerp(.005+.008*q5,.003+.005*q5,q21);
+comp_66=`float echo=ridgeEcho+poleEcho;
+comp_67=`float3 echoInk=(ridgeInk*ridgeEcho+poleInk*poleEcho)/max(.001,echo);
+comp_68=`float echoMask=smoothstep(.008,.32,echo)*(1.-saturate(star*starMask*1.8));
+comp_69=`pigment=lerp(pigment,echoInk,echoMask*.90); highlightInk=lerp(highlightInk,echoInk*.78+.22,echoMask*.72);
+comp_70=`ret=saturate(lerp(lerp(ink,pigment,bodyLight),highlightInk,shine)*(.76+.24*q12+.22*q3));
+comp_71=`}
