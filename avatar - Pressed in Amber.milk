@@ -13,7 +13,7 @@ zoom=1
 sx=1
 sy=1
 mv_a=0
-per_frame_init_1=height=0;vx=0;vy=0;ticks=0;pan=0;lift=0;previous=-1;reg00=0;pulse=0;armed=1;lastsprout=-10;flare=0;heading=0;headingY=1;turncount=0;lastturn=0;turnarmed=1;baseSlope=0;baseSY=1;baseY=0;e0=0;e1=0;e2=0;e3=0;baseX=0;h0=-20;h1=-20;h2=-20;h3=-20;d0=0;d1=0;d2=0;d3=0;sproutside=1;a0=-20;a1=-20;a2=-20;a3=-20;
+per_frame_init_1=height=0;vx=0;vy=0;ticks=0;pan=0;lift=0;previous=-1;reg00=0;printheight=0;pulse=0;armed=1;lastsprout=-10;flare=0;heading=0;headingY=1;turncount=0;lastturn=0;turnarmed=1;baseSlope=0;baseSY=1;baseY=0;e0=0;e1=0;e2=0;e3=0;baseX=0;h0=-20;h1=-20;h2=-20;h3=-20;d0=0;d1=0;d2=0;d3=0;sproutside=1;a0=-20;a1=-20;a2=-20;a3=-20;
 per_frame_1=dt=if(below(previous,0),0,min(.1,max(0,time-previous)));previous=time;
 per_frame_2=pulse=max(min(1,2.2*max(0,bass-bass_att)),pulse*exp(-5.8*dt));q1=pulse;
 per_frame_3=level=min(1,max(0,(reg00-.00003)*8));active=above(level,0);q2=min(1,1.8*max(0,mid-mid_att));drive=min(1.6,.12*sqrt(level)+1.16*pulse+.36*q2);height=height+dt*active*60*.20*(.00555556+.055*drive);q3=height;q4=active*min(1,2*max(0,treb-treb_att));
@@ -29,8 +29,10 @@ per_frame_11=r0=max(0,height-h0-.40)+min(.40,max(0,height-h0))^2/.80;r1=max(0,he
 per_frame_12=loop(steps,vx=vx+.002*(aim-pan);vy=vy+.002*(targetlift-lift);pan=pan+vx;lift=lift+vy;vx=vx*.90;vy=vy*.90;);q10=pan;q11=lift;
 per_frame_13=flare=max(q4,flare*exp(-dt*9));q9=flare;
 // bound the visible vine once per frame so empty paper skips the vine calculations.
-per_frame_14=q29=10000000;q30=-10000000;q31=10000000;q32=-10000000;z=max(0,height-2.32);dz=(height-z)/8;
-per_frame_15=loop(9,r0=max(0,z-h0-.40)+min(.40,max(0,z-h0))^2/.80;r1=max(0,z-h1-.40)+min(.40,max(0,z-h1))^2/.80;r2=max(0,z-h2-.40)+min(.40,max(0,z-h2))^2/.80;r3=max(0,z-h3-.40)+min(.40,max(0,z-h3))^2/.80;xx=baseX+baseSlope*z+d0*r0+d1*r1+d2*r2+d3*r3+.075*sin(3.4*z);yy=baseY+baseSY*z+e0*r0+e1*r1+e2*r2+e3*r3+.038*sin(4.2*z);q29=min(q29,xx);q30=max(q30,xx);q31=min(q31,yy);q32=max(q32,yy);z=z+dz;);
+per_frame_14=q29=10000000;q30=-10000000;q31=10000000;q32=-10000000;z=height-2.32;dz=(height-z)/8;
+per_frame_15=loop(9,r0=max(0,z-h0-.40)+min(.40,max(0,z-h0))^2/.80;r1=max(0,z-h1-.40)+min(.40,max(0,z-h1))^2/.80;r2=max(0,z-h2-.40)+min(.40,max(0,z-h2))^2/.80;r3=max(0,z-h3-.40)+min(.40,max(0,z-h3))^2/.80;xx=baseX+baseSlope*z+d0*r0+d1*r1+d2*r2+d3*r3+.075*sin(3.4*z);yy=baseY+baseSY*z+e0*r0+e1*r1+e2*r2+e3*r3+.038*sin(4.2*z);q29=min(q29,xx);q30=max(q30,xx);q31=min(q31,min(yy,lift-1.5));q32=max(q32,yy);z=z+dz;);
+// store a distinct impression after the vine advances. accents bring the next print closer.
+per_frame_16=stamp=active*above(height-printheight,.14-.065*pulse);printheight=if(stamp,height,printheight);q4=dt*active*(2*stamp-1);
 // sample both channels; normalized frequency bands alone can read as one during silence.
 wavecode_0_enabled=1
 wavecode_0_samples=128
@@ -39,10 +41,11 @@ wavecode_0_scaling=1
 wavecode_0_smoothing=0
 wavecode_0_a=0
 wave_0_per_point1=reg00=max(if(equal(sample,0),0,reg00),max(abs(value1),abs(value2)));a=0;
+// ease older stem toward a point below the camera while the flowering tip follows its own path.
 warp_1=`float2 pathAt(float z){
 warp_2=`float4 t=z-float4(q14,q15,q16,q17); float4 ramp=clamp(t,0.,.40);
 warp_3=`float4 h=max(t-.40,0.)+ramp*ramp/.80;
-warp_4=`return float2(q12+q13*z+dot(float4(q18,q19,q20,q21),h)+.075*sin(3.4*z),q23+q24*z+dot(float4(q25,q26,q27,q28),h)+.038*sin(4.2*z));
+warp_4=`float2 center=float2(q12+q13*z+dot(float4(q18,q19,q20,q21),h)+.075*sin(3.4*z),q23+q24*z+dot(float4(q25,q26,q27,q28),h)+.038*sin(4.2*z)); center.y=lerp(center.y,min(center.y,q11-1.5),smoothstep(.90,2.20,q3-z)); return center;
 warp_5=`}
 warp_6=`float2 branchSpace(float2 p,float z){
 warp_7=`float2 tangent=normalize(pathAt(z+.006)-pathAt(z-.006)); float2 delta=p-pathAt(z);
@@ -69,12 +72,12 @@ warp_27=`{
 warp_28=`float2 p=(uv_orig-.5)*float2(2.*aspect.x/aspect.y,-2.);
 warp_29=`float followX=q10;
 warp_30=`float framing=lerp(-.85,.22,smoothstep(0.,.80,q3)); float2 screen=.72*(p-float2(0.,framing)); float2 world=float2(followX,q11)+screen;
-warp_31=`float shape=0.; float accents=0.;
+warp_31=`float shape=0.; float accents=0.; float petalPrint=0.;
 warp_32=`if(world.x>=q29-.64 && world.x<=q30+.64 && world.y>=q31-.64 && world.y<=q32+.64){
 warp_33=`{
 warp_34=`p=world;
 warp_35=`float detail=0.; float aa=max(.0009,1.12*texsize.w); float ink=0.;
-warp_36=`float first=max(0.,q3-2.32); float2 startPt=pathAt(first);
+warp_36=`float first=q3-2.32; float2 startPt=pathAt(first);
 warp_37=`float inc=(q3-first)/40.;
 warp_38=`for(int chunk=0;chunk<4;chunk++){
 warp_39=`float z0=first+float(chunk)*10.*inc; float2 stopPt=pathAt(z0+10.*inc);
@@ -85,8 +88,8 @@ warp_43=`for(int part=1;part<=10;part++){
 warp_44=`float z=z0+float(part)*inc; float2 endPt=pathAt(z);
 warp_45=`float2 axis=endPt-startPt; float along=saturate(dot(p-startPt,axis)/max(.00000001,dot(axis,axis)));
 warp_46=`float width=.0048+.0025*saturate((q3-z)*4.);
-warp_47=`float tail=1.-smoothstep(2.08,2.32,q3-z);
-warp_48=`ink=max(ink,(1.-smoothstep(width,width+aa,length(p-startPt-along*axis)))*tail*step(.0001,q3));
+warp_47=`
+warp_48=`ink=max(ink,(1.-smoothstep(width,width+aa,length(p-startPt-along*axis)))*step(.0001,q3));
 warp_49=`startPt=endPt;
 warp_50=`}
 warp_51=`}
@@ -137,37 +140,49 @@ warp_95=`bloom=max(bloom,1.-smoothstep(.004,.004+aa,length(pod-endPt)));
 warp_96=`}
 warp_97=`}
 warp_98=`bloom*=openBloom*step(.39,seed);
-warp_99=`detail=max(detail,bloom*(1.-smoothstep(.001,.003+aa,abs(pr-.007)))*step(seed,.66));
-warp_100=`ink=max(ink,max(twig,max(blades,bloom)*step(0.,node)));
-warp_101=`}
-warp_102=`for(int k=0;k<4;k++){
-warp_103=`float by=k==0?q5:(k==1?q6:(k==2?q7:q8));
-warp_104=`if(q3-by>1.15){continue;}
-warp_105=`float2 delta=p-pathAt(by);
-warp_106=`if(dot(delta,delta)>.45*.45){continue;}
-warp_107=`float2 branch=branchSpace(p,by);
-warp_108=`float dir=q22*(1.-4.*frac(float(k)*.5)); float life=q3-by-.08;
-warp_109=`float radius=.105+.065*(.5+.5*cos(6.*by)); float sweep=2.08; float a=.18;
-warp_110=`float2 local=float2(branch.x*dir,branch.y);
-warp_111=`float arcGrowth=pop(life/.16)*pop((1.06-life)/.18);
-warp_112=`float shoot=arcStroke(local,radius,a,sweep*arcGrowth,.0031,aa)*saturate(arcGrowth*10.);
-warp_113=`float flowers=0.;
-warp_114=`for(int budIndex=1;budIndex<=4;budIndex++){
-warp_115=`float site=float(budIndex)*.25;
-warp_116=`float2 bud=local-arcPoint(radius,a,sweep*site);
-warp_117=`float opening=pop((life-.18-.15*site)/.105)*pop((.87-.13*site-life)/.105); bud/=max(.025,opening)*(1.+.40*q9);
-warp_118=`float petals=.014+.006*cos(5.*atan2(bud.y,bud.x));
-warp_119=`float flower=(1.-smoothstep(petals,petals+aa,length(bud)))*saturate(opening);
-warp_120=`detail=max(detail,flower*(1.-smoothstep(.002,.0055,length(bud))));
-warp_121=`flowers=max(flowers,flower);
-warp_122=`}
-warp_123=`ink=max(ink,max(shoot,flowers));
+warp_99=`petalPrint=max(petalPrint,bloom*step(endAge-.27,life)*step(0.,node));
+warp_100=`detail=max(detail,bloom*(1.-smoothstep(.001,.003+aa,abs(pr-.007)))*step(seed,.66));
+warp_101=`ink=max(ink,max(twig,max(blades,bloom)*step(0.,node)));
+warp_102=`}
+warp_103=`for(int k=0;k<4;k++){
+warp_104=`float by=k==0?q5:(k==1?q6:(k==2?q7:q8));
+warp_105=`if(q3-by>1.15){continue;}
+warp_106=`float2 delta=p-pathAt(by);
+warp_107=`if(dot(delta,delta)>.45*.45){continue;}
+warp_108=`float2 branch=branchSpace(p,by);
+warp_109=`float dir=q22*(1.-4.*frac(float(k)*.5)); float life=q3-by-.08;
+warp_110=`float radius=.105+.065*(.5+.5*cos(6.*by)); float sweep=2.08; float a=.18;
+warp_111=`float2 local=float2(branch.x*dir,branch.y);
+warp_112=`float arcGrowth=pop(life/.16)*pop((1.06-life)/.18);
+warp_113=`float shoot=arcStroke(local,radius,a,sweep*arcGrowth,.0031,aa)*saturate(arcGrowth*10.);
+warp_114=`float flowers=0.;
+warp_115=`for(int budIndex=1;budIndex<=4;budIndex++){
+warp_116=`float site=float(budIndex)*.25;
+warp_117=`float2 bud=local-arcPoint(radius,a,sweep*site);
+warp_118=`float opening=pop((life-.18-.15*site)/.105)*pop((.87-.13*site-life)/.105); bud/=max(.025,opening)*(1.+.40*q9);
+warp_119=`float petals=.014+.006*cos(5.*atan2(bud.y,bud.x));
+warp_120=`float flower=(1.-smoothstep(petals,petals+aa,length(bud)))*saturate(opening);
+warp_121=`detail=max(detail,flower*(1.-smoothstep(.002,.0055,length(bud))));
+warp_122=`flowers=max(flowers,flower);
+warp_123=`petalPrint=max(petalPrint,flower*step(.765-.13*site,life));
 warp_124=`}
-warp_125=`shape=ink; accents=detail;
+warp_125=`ink=max(ink,max(shoot,flowers));
 warp_126=`}
-warp_127=`}
-warp_128=`ret=float3(saturate(shape),saturate(accents),0.);
+warp_127=`shape=ink; accents=detail;
+warp_128=`}
 warp_129=`}
+warp_130=`float delta=abs(q4);
+warp_131=`float2 offset=uv_orig-.5;
+warp_132=`float prior=tex2D(sampler_main,uv_orig).b;
+warp_133=`float curl=.32+.68*(1.-saturate(prior*1.7));
+warp_134=`float2 flow=float2(sin(offset.y*13.+q3*1.4)+.5*cos(offset.x*10.-q3),-cos(offset.x*9.-q3*.8)+.5*sin(offset.y*14.+q3));
+warp_135=`float2 pigmentUV=saturate(uv_orig-delta*(offset*(.035+.22*q9)+flow*curl*(.058+.049*q1)*float2(aspect.y/aspect.x,1.)));
+warp_136=`float oldInk=tex2D(sampler_main,pigmentUV).b;
+warp_137=`float faded=max(0.,oldInk-delta*(.145+1.75*saturate((oldInk-.52)*8.)));
+warp_138=`float impression=q4>0. ? shape*.50 : 0.;
+warp_139=`float memory=max(faded,max(impression,petalPrint*.97))*step(.00001,q3);
+warp_140=`ret=float3(saturate(shape),saturate(accents),saturate(memory));
+warp_141=`}
 comp_1=`shader_body
 comp_2=`{
 comp_3=`float2 p=(uv-.5)*float2(2.*aspect.x/aspect.y,-2.);
@@ -182,6 +197,11 @@ comp_11=`float shape=plant.r; float accents=plant.g;
 comp_12=`float2 shadowOffset=float2(.010/aspect.x*aspect.y,.014)/(2.*.72);
 comp_13=`float shadow=tex2D(sampler_main,saturate(uv-shadowOffset)).r;
 comp_14=`paper*=1.+.23*q9*exp(-.9*dot(uv-.5,uv-.5)*4.);
-comp_15=`paper*=1.-.37*shadow; float3 ivory=lerp(float3(.97,.928,.765),float3(.56,.44,.27),.74*accents);
-comp_16=`ivory*=lerp(float3(.69,.75,.80),float3(1.,.96,.83),glow); ret=lerp(paper,ivory,saturate(shape));
-comp_17=`}
+comp_15=`float printLevel=saturate(plant.b*2.);
+comp_16=`float3 printInk=lerp(float3(.20,.095,.054),float3(.106,.085,.185),glow);
+comp_17=`paper=lerp(paper,printInk,printLevel*(.44+.38*q1)*(.85+.15*grain));
+comp_18=`float petalEcho=smoothstep(.52,.92,plant.b);
+comp_19=`paper=lerp(paper,float3(.74,.51,.31),petalEcho*(.42+.30*q9));
+comp_20=`paper*=1.-.37*shadow; float3 ivory=lerp(float3(.97,.928,.765),float3(.56,.44,.27),.74*accents);
+comp_21=`ivory*=lerp(float3(.69,.75,.80),float3(1.,.96,.83),glow); ret=lerp(paper,ivory,saturate(shape));
+comp_22=`}
