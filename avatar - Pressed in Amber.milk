@@ -174,15 +174,17 @@ warp_129=`}
 warp_130=`float delta=abs(q4);
 warp_131=`float2 offset=uv_orig-.5;
 warp_132=`float prior=tex2D(sampler_main,uv_orig).b;
-warp_133=`float curl=.32+.68*(1.-saturate(prior*1.7));
-warp_134=`float2 flow=float2(sin(offset.y*13.+q3*1.4)+.5*cos(offset.x*10.-q3),-cos(offset.x*9.-q3*.8)+.5*sin(offset.y*14.+q3));
-warp_135=`float2 pigmentUV=saturate(uv_orig-delta*(offset*(.035+.22*q9)+flow*curl*(.058+.049*q1)*float2(aspect.y/aspect.x,1.)));
-warp_136=`float oldInk=tex2D(sampler_main,pigmentUV).b;
-warp_137=`float faded=max(0.,oldInk-delta*(.145+1.75*saturate((oldInk-.52)*8.)));
-warp_138=`float impression=q4>0. ? shape*.50 : 0.;
-warp_139=`float memory=max(faded,max(impression,petalPrint*.97))*step(.00001,q3);
-warp_140=`ret=float3(saturate(shape),saturate(accents),saturate(memory));
-warp_141=`}
+warp_133=`float curl=.40+.85*(1.-saturate(prior*1.7)); float2 field=offset*float2(aspect.x/aspect.y,1.);
+warp_134=`float phase=q3*.92; float2 bend=float2(sin(field.y*5.+phase),cos(field.x*4.-phase*.82));
+warp_135=`float2 wave=field*7.+bend*1.65; float2 flow=float2(sin(wave.y+phase*.74),-cos(wave.x-phase))+.36*float2(cos(field.y*15.-phase),sin(field.x*13.+phase));
+warp_136=`float2 pigmentUV=saturate(uv_orig-delta*(offset*(.018+.13*q9)+flow*curl*(.086+.064*q1)*float2(aspect.y/aspect.x,1.)));
+warp_137=`float oldInk=tex2D(sampler_main,pigmentUV).b;
+warp_138=`float dither=frac(dot(floor(uv_orig*texsize.xy),float2(.7548777,.5698403))+frac(frame*.618034));
+warp_139=`float faded=floor(max(0.,oldInk-delta*(.052+.61*saturate((oldInk-.52)*8.)))*255.+dither)/255.;
+warp_140=`float impression=q4>0. ? shape*.50 : 0.;
+warp_141=`float memory=max(faded,max(impression,petalPrint*.97))*step(.00001,q3);
+warp_142=`ret=float3(saturate(shape),saturate(accents),saturate(memory));
+warp_143=`}
 comp_1=`shader_body
 comp_2=`{
 comp_3=`float2 p=(uv-.5)*float2(2.*aspect.x/aspect.y,-2.);
