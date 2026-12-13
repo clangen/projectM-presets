@@ -1,0 +1,95 @@
+MILKDROP_PRESET_VERSION=201
+PSVERSION=2
+PSVERSION_WARP=0
+PSVERSION_COMP=2
+[preset00]
+// a submerged coil unwinds beneath a thin waterline.
+fRating=4
+fGammaAdj=1
+fDecay=0.955
+fWaveAlpha=0
+bTexWrap=0
+warp=0
+zoom=1
+sx=1
+sy=1
+cx=0.5
+cy=0.5
+mv_a=0
+fZoomExponent=1
+// a major onset flips travel and exposure. rearm only after the transient falls away.
+per_frame_init_1=last=-10;clockprev=-1;env=0;armed=1;side=0;look=0;travel=0;peak=0;lowprev=0;midprev=0;
+per_frame_1=dt=if(below(clockprev,0),0,min(0.1,max(0,time-clockprev)));clockprev=time;
+per_frame_2=low=max(0,bass-bass_att);middle=max(0,mid-mid_att);onset=max(low,0.48*low+0.60*middle);
+per_frame_3=peak=max(onset,peak*exp(-dt*1.1));gate=max(0.25,0.53*peak);
+per_frame_4=armed=max(armed,below(onset,max(0.11,0.27*peak)));rising=max(above(bass,lowprev),above(mid,midprev)*above(low,0.10));hit=armed*rising*above(onset,gate)*above(time-last,0.21);lowprev=bass;midprev=mid;
+per_frame_5=look=look+hit;look=look-10*above(look,9);side=look-2*int(look/2);armed=armed*(1-hit);last=if(hit,time,last);q4=min(4,time-last);
+per_frame_6=env=max(min(1,onset*1.8),env*exp(-dt*8));q1=env;q2=min(1,1.8*middle);q3=min(1,2*max(0,treb-treb_att));
+per_frame_7=q10=look;q11=int(look/2);speed=0.20+2.25*(0.5+0.5*sin(look*2.31+0.7))^2;q7=1-2*side;q8=side;travel=travel+dt*q7*speed*(0.65+3.6*q1+0.85*q2);q6=travel;
+per_frame_8=q5=0.5+0.5*sin(time*0.093);q12=0.5+0.5*cos(look*1.87);q13=0.5+0.5*sin(look*2.73);decay=0.91+0.078*q12;
+per_pixel_1=zoom=1-q7*(0.005+0.018*q1);dy=-q7*(0.004+0.012*q1);rot=q7*0.015*(y-0.5);
+wavecode_0_enabled=1
+wavecode_0_samples=480
+wavecode_0_bSpectrum=0
+wavecode_0_bUseDots=0
+wavecode_0_bDrawThick=1
+wavecode_0_bAdditive=0
+wavecode_0_scaling=1
+wavecode_0_smoothing=0.56
+wavecode_0_r=0.12
+wavecode_0_g=0.47
+wavecode_0_b=0.42
+wavecode_0_a=0.8
+wave_0_per_point1=u=sample;v=2*u-1;t=6.2831853*u;w=max(-1,min(1,value1));
+wave_0_per_point2=d=0.018+0.29*u;h=t*(2.6+0.7*q1)+time*0.23;x=0.5+d*cos(h);y=0.40+(0.36+0.30*q1)*d*sin(h)+0.014*w;
+wave_0_per_point3=a=0.47+0.34*q1+0.15*q3;
+wavecode_1_enabled=1
+wavecode_1_samples=480
+wavecode_1_bSpectrum=0
+wavecode_1_bUseDots=0
+wavecode_1_bDrawThick=0
+wavecode_1_bAdditive=0
+wavecode_1_scaling=1
+wavecode_1_smoothing=0.56
+wavecode_1_r=0.54
+wavecode_1_g=0.72
+wavecode_1_b=0.6
+wavecode_1_a=0.8
+wave_1_per_point1=u=sample;v=2*u-1;t=6.2831853*u;w=max(-1,min(1,value1));
+wave_1_per_point2=x=u;y=0.66+0.018*sin(11*u+time*0.7)+0.055*q2*sin(19*u-time)+0.023*w;
+wave_1_per_point3=a=0.47+0.34*q1+0.15*q3;
+comp_1=`shader_body
+comp_2=`{
+comp_3=`float2 p=(uv-.5)*float2(2.*aspect.x/aspect.y,-2.);
+comp_4=`float grain=tex2D(sampler_noise_lq,uv*.88+float2(time*.008,0.)).x;
+comp_5=`float3 c;
+comp_6=`float surface=.37-.38*q8+.065*sin(3.*p.x+q6*.57)+.018*q2*sin(19.*p.x);
+comp_7=`float water=surface-p.y;
+comp_8=`float fold=sin(p.x*(2.2+1.33*q11)+p.y*2.+q6*.87+2.*sin(p.y*3.-q6*.34));
+comp_9=`float veil=exp(-3.8*abs(fold+.30*sin(p.y*12.+q6*1.3)+.32*q1));
+comp_10=`float shaft=pow(.5+.5*cos((3.+1.6*q11)*p.x+3.*water+1.5*sin(p.y*2.+time*.11)),5.);
+comp_11=`c=float3(.035,.105,.13)*(.55+grain);
+comp_12=`c+=step(0.,water)*exp(-max(water,0.)*.95)*(float3(.12,.40,.34)*veil+float3(.15,.28,.25)*shaft)*(.45+.55*grain);
+comp_13=`c+=float3(.54,.69,.48)*exp(-70.*abs(water))*(.3+.7*grain);
+comp_14=`float2 bell=(p-float2(.34*sin(q6*.42),-.21+.31*q8))*float2(1.,1.65);
+comp_15=`float rim=abs(length(bell)-(.18+.045*q11+.09*q8+.15*q1+.025*sin(8.*atan2(bell.y,bell.x)+time)));
+comp_16=`c+=float3(.31,.64,.48)*exp(-36.*rim)*(.35+.65*grain);
+comp_17=`float3 trail=tex2D(sampler_main,uv).xyz;
+comp_18=`float3 pigment=float3(0.196,0.518,0.478); float3 highlightInk=float3(0.816,0.973,0.812);
+comp_19=`if (q10>0.5) { pigment=float3(0.388,0.341,0.490); highlightInk=float3(0.933,0.796,0.902); }
+comp_20=`if (q10>1.5) { pigment=float3(0.220,0.431,0.557); highlightInk=float3(0.698,0.894,1.000); }
+comp_21=`if (q10>2.5) { pigment=float3(0.510,0.443,0.353); highlightInk=float3(1.000,0.894,0.675); }
+comp_22=`if (q10>3.5) { pigment=float3(0.286,0.490,0.396); highlightInk=float3(0.882,0.957,0.737); }
+comp_23=`if (q10>4.5) { pigment=float3(0.322,0.341,0.514); highlightInk=float3(0.796,0.820,1.000); }
+comp_24=`if (q10>5.5) { pigment=float3(0.251,0.486,0.510); highlightInk=float3(0.710,0.957,0.878); }
+comp_25=`if (q10>6.5) { pigment=float3(0.471,0.333,0.447); highlightInk=float3(0.973,0.800,0.816); }
+comp_26=`if (q10>7.5) { pigment=float3(0.325,0.431,0.588); highlightInk=float3(0.859,0.886,1.000); }
+comp_27=`if (q10>8.5) { pigment=float3(0.396,0.451,0.416); highlightInk=float3(0.949,0.918,0.812); }
+comp_28=`float3 base=c+trail/(1.+2.5*trail)*(.24+.49*q12+.18*q1);
+comp_29=`float energy=.42*max(base.r,max(base.g,base.b))+.58*dot(base,float3(.28,.55,.17));
+comp_30=`float tone=max(0.,energy-(.019+.055*q13))*(1.24+.96*q12+.52*q1);
+comp_31=`float bodyLight=smoothstep(.005,.42+.19*q13,tone);
+comp_32=`float shine=smoothstep(.18+.14*q13,1.04+.22*q13,tone);
+comp_33=`float3 ink=pigment*(.009+.013*q5);
+comp_34=`ret=saturate(lerp(lerp(ink,pigment,bodyLight),highlightInk,shine)*(.76+.24*q12+.22*q3));
+comp_35=`}
