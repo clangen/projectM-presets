@@ -1,0 +1,244 @@
+MILKDROP_PRESET_VERSION=201
+PSVERSION=2
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+[preset00]
+fRating=4
+fGammaAdj=1
+bDarkenCenter=0
+fWaveAlpha=0
+mv_a=0
+warp=0
+zoom=1
+sx=1
+sy=1
+b1n=0
+b2n=0
+b3n=0
+b1x=1
+b2x=1
+b3x=1
+b1ed=0
+// chromatic undertow. twelve-band attack detection with lead changes from After Hours at the Galleria.
+per_frame_init_1=scene=0;elapsed=0;cycled=0;prev=time;armed=1;shoparmed=1;lastflash=-10;cyan=-10;rose=-10;violet=-10;gold=-10;flashcount=0;
+per_frame_1=q1=min(.1,max(0,time-prev));prev=time;low=max(0,bass-bass_att);middle=max(0,mid-mid_att);
+per_frame_2=armed=max(armed,below(low,.12));kick=armed*above(low,.30);armed=armed*(1-kick);
+per_frame_3=shoparmed=max(shoparmed,below(middle,.09));snap=shoparmed*above(middle,.24);shoparmed=shoparmed*(1-snap);glow=max(snap,glow*exp(-5*q1));q5=glow;treble=min(1,2*max(0,treb-treb_att));
+per_frame_4=surge=max(kick,surge*exp(-3*q1));q8=surge;
+per_frame_5=pcmpeak=max(max(reg01,reg02),max(reg03,reg04));levelgate=min(1,max(0,(pcmpeak-.00015)*22));spark=max(treble,spark*exp(-12*q1));q16=spark;
+// compare each band with both the previous frame and its recent average.
+per_frame_6=follow=1-exp(-6*q1);peak=0;total=0;strongest=0;
+per_frame_7=e=sqrt(reg11);avg11=avg11+follow*(e-avg11);attack=max(0,min(e-prev11,e-avg11))/(.032+avg11);prev11=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_8=e=sqrt(reg12);avg12=avg12+follow*(e-avg12);attack=max(0,min(e-prev12,e-avg12))/(.032+avg12);prev12=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_9=e=sqrt(reg13);avg13=avg13+follow*(e-avg13);attack=max(0,min(e-prev13,e-avg13))/(.032+avg13);prev13=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_10=thump=max(thump*exp(-9*q1),min(1,peak*peak*1.6));q28=thump;strongest=max(strongest,min(1,peak));peak=0;
+per_frame_11=e=sqrt(reg14);avg14=avg14+follow*(e-avg14);attack=max(0,min(e-prev14,e-avg14))/(.032+avg14);prev14=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_12=e=sqrt(reg15);avg15=avg15+follow*(e-avg15);attack=max(0,min(e-prev15,e-avg15))/(.032+avg15);prev15=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_13=e=sqrt(reg16);avg16=avg16+follow*(e-avg16);attack=max(0,min(e-prev16,e-avg16))/(.032+avg16);prev16=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_14=body=max(body*exp(-11*q1),min(1,peak*peak*1.6));q29=body;strongest=max(strongest,min(1,peak));peak=0;
+per_frame_15=e=sqrt(reg17);avg17=avg17+follow*(e-avg17);attack=max(0,min(e-prev17,e-avg17))/(.032+avg17);prev17=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_16=e=sqrt(reg18);avg18=avg18+follow*(e-avg18);attack=max(0,min(e-prev18,e-avg18))/(.032+avg18);prev18=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_17=e=sqrt(reg19);avg19=avg19+follow*(e-avg19);attack=max(0,min(e-prev19,e-avg19))/(.032+avg19);prev19=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_18=bite=max(bite*exp(-13*q1),min(1,peak*peak*1.6));q30=bite;strongest=max(strongest,min(1,peak));peak=0;
+per_frame_19=e=sqrt(reg20);avg20=avg20+follow*(e-avg20);attack=max(0,min(e-prev20,e-avg20))/(.032+avg20);prev20=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_20=e=sqrt(reg21);avg21=avg21+follow*(e-avg21);attack=max(0,min(e-prev21,e-avg21))/(.032+avg21);prev21=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_21=e=sqrt(reg22);avg22=avg22+follow*(e-avg22);attack=max(0,min(e-prev22,e-avg22))/(.032+avg22);prev22=e;peak=max(peak,attack);total=total+min(1,attack);
+per_frame_22=shimmer=max(shimmer*exp(-15*q1),min(1,peak*peak*1.6));q31=shimmer;strongest=max(strongest,min(1,peak));peak=0;
+per_frame_23=score=strongest+.13*total;flooravg=flooravg+(score-flooravg)*(1-exp(-1.8*q1));threshold=min(.93,.26+1.48*flooravg);anyhit=above(score,threshold)*below(prior,threshold);prior=score;
+per_frame_24=shift=sqrt(min(reg41,reg42));leadenergy=sqrt(reg43);shiftavg=shiftavg+(shift-shiftavg)*(1-exp(-6*q1));pick=above(shift,max(.115,.24*leadenergy))*above(shift,2.7*shiftavg);fire=max(anyhit,pick)*above(levelgate,.02)*(1-below(time-lastflash,.032));lastflash=if(fire,time,lastflash);flashcount=flashcount+fire;remaining=max(0,1-(time-lastflash)/.16);q18=remaining*remaining;q19=flashcount-4*int(flashcount/4);
+per_frame_25=tide=tide+q1*(.62+.38*levelgate+1.4*q8+1.15*q18);q3=tide;q4=min(3,time-lastflash);
+// pulse, spin, twist, mirrored fans. wait for an accent after eight seconds.
+per_frame_26=elapsed=elapsed+q1;advance=max(above(elapsed,8)*fire,above(elapsed,11));elapsed=if(advance,0,elapsed);cycled=max(cycled,advance);scene=scene+advance;scene=scene-4*int(scene/4);
+per_frame_27=fade=min(1,elapsed/1.25);fade=fade*fade*(3-2*fade);q2=equal(scene,1)*fade+equal(scene,2)*(1-fade);q6=equal(scene,2)*fade+equal(scene,3)*(1-fade);q32=equal(scene,3)*fade+equal(scene,0)*(1-fade)*cycled;
+per_frame_28=turns=turns+q1*(q2*(1.85+1.1*q28+.86*q18)+.22+.11*sin(.31*tide)+.42*q5+.31*q8);q7=turns;
+per_frame_29=breath=breath+(.013*q8+.0115*q28-breath)*(1-exp(-25*q1));q12=.071+.012*sin(.85*tide)+breath;
+per_frame_30=cyan=if(fire*equal(q19,1),time,cyan);rose=if(fire*equal(q19,2),time,rose);violet=if(fire*equal(q19,3),time,violet);gold=if(fire*equal(q19,0),time,gold);
+per_frame_31=q13=min(1,time-cyan);q14=min(1,time-rose);q15=min(1,time-violet);q20=min(1,time-gold);
+// a hit adds velocity. integrate the damped spring exactly so slow frames stay stable.
+per_frame_32=angle=flashcount*2.39996+.32*tide;impulse=fire*min(.78,.565+.31*max(0,score-.94))*(1-.31*q2-.36*q32)*(1.30+.72*q8+.32*q5+1.12*min(1.5,score)+.57*q28);vx=vx+impulse*cos(angle);vy=vy+.74*impulse*sin(angle);
+per_frame_33=fall=exp(-7.2*q1);sn=sin(7.5*q1)/7.5;cs=cos(7.5*q1);nx=fall*(ox*(cs+7.2*sn)+vx*sn);ny=fall*(oy*(cs+7.2*sn)+vy*sn);
+per_frame_34=vx=fall*(vx*(cs-7.2*sn)-108.09*ox*sn);vy=fall*(vy*(cs-7.2*sn)-108.09*oy*sn);q21=nx-ox;q22=ny-oy;ox=nx;oy=ny;
+per_frame_35=q10=.07*sin(.39*tide)+ox;q11=.043*cos(.51*tide)+oy;q26=ox;q27=oy;q23=vx;q24=vy;q25=min(1,sqrt(vx*vx+vy*vy)*.46);
+// only strong attacks push the emitter forward. a second hit can renew the push without stacking it.
+per_frame_36=punch=fire*above(score,1.49)*min(1,.62+1.12*(score-1.49));push=max(punch,push*exp(-5*q1));
+per_frame_37=change=(push-depth)*(1-exp(-24*q1));depth=depth+change;q17=1.34*depth;
+// signed zoom speed pulls old light out on the approach and draws it back on the retreat.
+per_frame_38=speed=change/max(.001,q1);q9=max(-1,min(1,speed*if(above(speed,0),.14,.53)));
+// sample both channels without drawing into the feedback buffer.
+wavecode_1_enabled=1
+wavecode_1_samples=512
+wavecode_1_bSpectrum=1
+wavecode_1_bDrawThick=0
+wavecode_1_bUseDots=0
+wavecode_1_bAdditive=0
+wavecode_1_scaling=1
+wavecode_1_smoothing=0
+wavecode_1_a=1
+wavecode_2_enabled=1
+wavecode_2_samples=480
+wavecode_2_bSpectrum=0
+wavecode_2_bDrawThick=1
+wavecode_2_bUseDots=0
+wavecode_2_bAdditive=0
+wavecode_2_scaling=1
+wavecode_2_smoothing=.32
+wavecode_2_a=1
+wave_1_per_point1=x=sample;y=.5;a=0;
+wave_1_per_point2=bin=int(sample*511+.5);start=equal(bin,0);power=.5*(value1^2+value2^2);
+wave_1_per_point3=reg11=if(start,0,reg11)+power*above(bin,0)*below(bin,3);
+wave_1_per_point4=reg12=if(start,0,reg12)+power*above(bin,2)*below(bin,5);
+wave_1_per_point5=reg13=if(start,0,reg13)+power*above(bin,4)*below(bin,8);
+wave_1_per_point6=reg14=if(start,0,reg14)+power*above(bin,7)*below(bin,13);
+wave_1_per_point7=reg15=if(start,0,reg15)+power*above(bin,12)*below(bin,21);
+wave_1_per_point8=reg16=if(start,0,reg16)+power*above(bin,20)*below(bin,32);
+wave_1_per_point9=reg17=if(start,0,reg17)+power*above(bin,31)*below(bin,49);
+wave_1_per_point10=reg18=if(start,0,reg18)+power*above(bin,48)*below(bin,75);
+wave_1_per_point11=reg19=if(start,0,reg19)+power*above(bin,74)*below(bin,115);
+wave_1_per_point12=reg20=if(start,0,reg20)+power*above(bin,114)*below(bin,174);
+wave_1_per_point13=reg21=if(start,0,reg21)+power*above(bin,173)*below(bin,264);
+wave_1_per_point14=reg22=if(start,0,reg22)+power*above(bin,263)*below(bin,512);
+wave_1_per_point15=level=sqrt(power);delta=level-megabuf(bin);megabuf(bin)=level;lead=above(bin,4)*below(bin,86);
+wave_1_per_point16=reg41=if(start,0,reg41)+lead*max(0,delta)^2;reg42=if(start,0,reg42)+lead*min(0,delta)^2;reg43=if(start,0,reg43)+lead*power;
+wave_2_per_point1=x=sample;y=.5;a=0;signal=max(-1,min(1,2.8*value1));
+wave_2_per_point2=reg01=max(if(equal(sample,0),0,reg01),signal);reg02=max(if(equal(sample,0),0,reg02),-signal);
+wave_2_per_point3=signal=max(-1,min(1,2.8*value2));
+wave_2_per_point4=reg03=max(if(equal(sample,0),0,reg03),signal);reg04=max(if(equal(sample,0),0,reg04),-signal);
+warp_1=`shader_body
+warp_2=`{
+warp_3=`float2 scale=float2(aspect.x/aspect.y,1);
+warp_4=`float2 p=(uv-.5)*scale-float2(q10,q11);
+warp_5=`float r=length(p)+.00001;
+warp_6=`float a=atan2(p.y,p.x);
+warp_7=`float t=q3;
+warp_8=`float u=a-q7;
+warp_9=`float bend=q6*(1.25+.39*q8)*sin(11*r-1.48*t);
+warp_10=`u+=bend;
+warp_11=`float curl=sin(3*u+8*r-t*.61)+.52*sin(7*u-15*r+t);
+warp_12=`float2 eddy=float2(sin(17*p.y+5*p.x+t),cos(18*p.x-6*p.y-t));
+warp_13=`float2 flow=p*(.32+.50*q8+.29*q18+.34*q28+.22*curl)+float2(-p.y,p.x)*(.28*cos(8*r-t*.48)+.30*curl+q2*(1.92+.95*q18)+q6*2.25*cos(11*r-1.48*t));
+warp_14=`float2 radial=p*q9*(1-smoothstep(.34,.79,r))/scale;
+warp_15=`float2 back=saturate(uv-2.65*q1*radial-(q1*(flow+.036*eddy)+.62*float2(q21,q22)*exp(-2.4*r))/scale);
+warp_16=`float3 ink=tex2D(sampler_main,back).rgb;
+warp_17=`float2 spread=texsize.zw*2.4*float2(cos(a),sin(a))+.0026*float2(q23,q24);
+warp_18=`float3 mist=.5*(tex2D(sampler_main,saturate(back+spread)).rgb+tex2D(sampler_main,saturate(back-spread)).rgb);
+warp_19=`float3 wake=tex2D(sampler_main,saturate(back-.052*radial)).rgb;
+warp_20=`wake+=tex2D(sampler_main,saturate(back-.115*radial)).rgb;
+warp_21=`ink=lerp(ink,.5*wake,abs(q9)*min(.48,24*q1));
+warp_22=`float3 old=lerp(ink,mist,min(.48,(6.5+12*q25)*q1))*exp(-q1*(1.48+.45*r));
+warp_23=`float phase=7*u-9*r+1.26*sin(3*u+t*.53)+.67*cos(12*r-t)+.28*sin(11*u-t);
+warp_24=`float twist=2*u+1.4*cos(4*u-t*.35);
+warp_25=`float blend=.92*pow(.5+.5*sin(t*.27),2);
+warp_26=`float vein=.5+.5*lerp(cos(phase),cos(phase-twist),blend);
+warp_27=`float reach=.225+.112*sin(3*u+.61*t)+.064*cos(5*u-.7*t)+.035*q8;
+warp_28=`float fan=cos(6*u);
+warp_29=`float petals=.5+.5*cos(3.6*fan+1.4*sin(.83*t)+1.2*cos(13*r-t));
+warp_30=`float span=(.27+.12*fan+.045*q28)*(.22+.78*petals);
+warp_31=`float d=r-q12-.016-lerp(reach*vein,span,q32);
+warp_32=`float lace=lerp(sin(phase*3+t+14*r),sin(15*fan+14*r+t),q32);
+warp_33=`float width=.007+.022*(.5+.5*sin(phase+2*t));
+warp_34=`float fil=abs(d+.008*lace);
+warp_35=`float fine=abs(d-width*(1.2+.62*cos(phase*2-t)));
+warp_36=`float rib=.5+.5*cos(245*d+2*lace);
+warp_37=`float silk=exp(-abs(d)*36)*(.13+.46*rib*rib);
+warp_38=`float slope=abs(lerp(sin(phase),sin(phase-twist),blend))*reach*3.5/r;
+warp_39=`float focus=1/(.00145+min(.003,slope*texsize.w*.27));
+warp_40=`float hot=exp(-fil*focus)+.54*exp(-fine*focus);
+warp_41=`float wave=abs(r-q12-.55*q4-.021*sin(phase));
+warp_42=`float accent=exp(-wave*240-2.8*q4)*(.35+.65*vein);
+warp_43=`float hue=sin(2*u+9*r+.5*t)+.48*cos(5*u-.62*t);
+warp_44=`hue=lerp(hue,cos(5*fan+9*r-.85*t),q32);
+warp_45=`float3 ice=lerp(float3(.025,.15,1),float3(.01,1,.72),saturate(.6+hue));
+warp_46=`float3 fire=lerp(float3(.83,.012,.39),float3(1,.32,.018),saturate(-hue-.22));
+warp_47=`float3 dye=lerp(fire,ice,smoothstep(-.32,.35,hue));
+warp_48=`float3 pulse=q19<.5?float3(1,.42,.04):(q19<1.5?float3(.04,1,.98):(q19<2.5?float3(1,.035,.34):float3(.50,.12,1)));
+warp_49=`dye=lerp(dye,dye.brg,.68*pow(.5+.5*cos(.19*t+2),3));
+warp_50=`float3 fresh=dye*(silk*(.28+.42*q5+.26*q29)+hot*(.46+.48*q18))+.07*hot;
+warp_51=`fresh+=pulse*accent*.94;
+warp_52=`ret=saturate(max(old-.002,fresh)+min(.18,q1*3)*fresh)*smoothstep(q12-.008,q12+.006,r);
+warp_53=`}
+comp_1=`shader_body
+comp_2=`{
+comp_3=`float2 scale=float2(aspect.x/aspect.y,1);
+comp_4=`float2 center=float2(q10,q11);
+comp_5=`float2 v=float2(q23,q24);
+comp_6=`float2 screen=(uv-.5)*scale-center;
+comp_7=`float lens=1+q17*(1-smoothstep(.19,.79,length(screen)));
+comp_8=`float2 base=screen/lens;
+comp_9=`float2 projected=uv+(base-screen)/scale;
+comp_10=`float local=exp(-6*abs(length(base)-q12));
+comp_11=`float strip=floor(base.y*68+q19*11);
+comp_12=`float noise=frac(sin(strip*71.13+q19)*4127);
+comp_13=`float tear=(noise-.5)*step(.59,noise)*q25*local;
+comp_14=`float2 shift=tear*float2(.070+.0325*abs(v.x),.0035)*clamp(3*v.x,-1,1);
+comp_15=`float2 at=saturate(projected-shift/scale);
+comp_16=`float2 p=base-shift;
+comp_17=`float r=length(p);
+comp_18=`float a=atan2(p.y,p.x)-q7;
+comp_19=`float3 ink=tex2D(sampler_main,at).rgb;
+comp_20=`float streaking=q9*(1-smoothstep(.36,.78,length(screen)));
+comp_21=`float2 ray=p*streaking/scale;
+comp_22=`float3 tail=tex2D(sampler_main,saturate(at-.055*ray)).rgb;
+comp_23=`tail+=tex2D(sampler_main,saturate(at-.115*ray)).rgb;
+comp_24=`tail+=tex2D(sampler_main,saturate(at-.185*ray)).rgb;
+comp_25=`tail+=tex2D(sampler_main,saturate(at-.27*ray)).rgb;
+comp_26=`ink=lerp(ink,.31*tail,.81*abs(streaking));
+comp_27=`float3 soft=GetBlur1(projected);
+comp_28=`float3 fog=GetBlur2(projected);
+comp_29=`float3 aura=GetBlur3(projected);
+comp_30=`float3 edge=max(ink-soft,0);
+comp_31=`float3 col=ink*1.10+edge*1.42+soft*.20+fog*.32+aura*.52;
+comp_32=`float rim=abs(r-q12);
+comp_33=`float rays=.5+.5*sin(87*a+6*sin(9*a+q3)+r*92);
+comp_34=`float3 corona=lerp(float3(1,.13,.035),float3(.09,.94,1),.5+.5*cos(3*a+q3));
+comp_35=`col*=smoothstep(q12-.014,q12+.001,r);
+comp_36=`col+=corona*(exp(-rim*105)*(.4+.54*rays)+exp(-rim*710)*1.4);
+comp_37=`float orbit=r/q12;
+comp_38=`float ghost=abs(orbit*(1+.19*streaking)-1);
+comp_39=`col+=corona*abs(streaking)*(.54*exp(-ghost*21)+.32*exp(-abs(orbit*(1+.36*streaking)-1)*14));
+comp_40=`float track=abs(orbit-.73-.035*sin(12*a+q3)-.026*cos(7*a-2*q3));
+comp_41=`float beads=.5+.5*cos(36*a+q3*3);
+comp_42=`col+=corona*exp(-track*49)*(.16+.69*beads*beads+.48*q16);
+comp_43=`col+=float3(.22,.07,.54)*exp(-abs(orbit-.59)*63);
+comp_44=`col+=corona*.54*exp(-abs(orbit-1.08-.19*q18)*82)*step(.3,cos(48*a-q3));
+comp_45=`float2 drag=.014*v;
+comp_46=`float3 smear=tex2D(sampler_main,saturate(at+drag/scale)).rgb;
+comp_47=`smear+=tex2D(sampler_main,saturate(at+2*drag/scale)).rgb;
+comp_48=`smear+=tex2D(sampler_main,saturate(at+3*drag/scale)).rgb;
+comp_49=`float split=.006*q25;
+comp_50=`float left=abs(length(p+drag+float2(split,0))-q12);
+comp_51=`float right=abs(length(p+2*drag-float2(split,0))-q12);
+comp_52=`float3 echo=float3(1,.04,.26)*exp(-left*190)+float3(.01,.65,1)*exp(-right*150);
+comp_53=`col+=q25*local*(.24*smear+.62*echo)*smoothstep(.42,.92,orbit);
+comp_54=`p=screen+.78*float2(q26,q27);
+comp_55=`r=length(p);
+comp_56=`a=atan2(p.y,p.x)-q7;
+comp_57=`float visible=smoothstep(.94,1.16,orbit);
+comp_58=`float sky=visible*smoothstep(.18,.39,r)*(1-.78*saturate(dot(col,float3(.6,.8,.5))));
+comp_59=`float az=a+.73*q7+q6*.76*sin(11*r-1.48*q3);
+comp_60=`float fold=sin(5*az+6*r-q3*.37)+.46*cos(11*az-8*r+q3*.51);
+comp_61=`fold=lerp(fold,cos(6*a)*1.3+.41*sin(12*r-q3),q32);
+comp_62=`float cloud=4*az-7*r+1.55*fold+q3*.43;
+comp_63=`float dust=.5+.5*sin(cloud+.36*sin(17*az+11*r)+.18*sin(27*az-31*r+q3));
+comp_64=`float3 gas=lerp(float3(.23,.055,.88),float3(.01,.59,.92),.5+.5*sin(3*az+q3*.38));
+comp_65=`float lane=.5+.5*cos(52*az+4*fold+9*r);
+comp_66=`float4 age=float4(q13,q14,q15,q20);
+comp_67=`float4 delta=abs(r+.037*fold-.255-2.32*age);
+comp_68=`float4 fronts=(.78*exp(-delta*82)+.59*exp(-delta*15))*(1-age);
+comp_69=`float3 waves=fronts.x*float3(.03,.89,1)+fronts.y*float3(1,.04,.34)+fronts.z*float3(.53,.14,1)+fronts.w*float3(1,.43,.05);
+comp_70=`float shafts=pow(lane,6)*(.16+.84*dust);
+comp_71=`float3 haze=gas*dust*dust*(.28+.26*q8+.24*q29+.34*shafts);
+comp_72=`col+=sky*(haze+waves*(.215+.605*dust+.495*shafts)+gas*shafts*(.12+.50*q18+.48*q30));
+comp_73=`float2 grid=(p+float2(.013,.006)*q3)*36;
+comp_74=`float2 id=floor(grid);
+comp_75=`float3 rnd=frac(sin(dot(id,float2(13.42,52.14))+float3(0,11,29))*4263);
+comp_76=`float2 s=frac(grid)-(.16+.68*rnd.xy);
+comp_77=`float2 axis=p/max(.001,r);
+comp_78=`float streak=dot(s,axis);
+comp_79=`float transverse=dot(s,float2(-axis.y,axis.x));
+comp_80=`float gleam=dot(waves,float3(.8,.9,.7));
+comp_81=`float trail=length(float2(transverse,streak/(1+4*gleam+1.75*q18+1.75*q31)));
+comp_82=`float star=step(.79,rnd.z)*exp(-26*trail)*(.45+.45*sin(50*rnd.x+q3*2)+1.45*q16+1.35*q31+2*gleam);
+comp_83=`col+=visible*star*(.6+corona+waves)*smoothstep(.12,.32,r);
+comp_84=`col+=float3(.012,.005,.057)+float3(.044,.01,.082)*exp(-3*r);
+comp_85=`ret=saturate(col*(1.13-.47*r));
+comp_86=`}

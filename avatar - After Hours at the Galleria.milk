@@ -12,7 +12,7 @@ warp=0
 zoom=1
 sx=1
 sy=1
-per_frame_init_1=prev=time;armed=1;shoparmed=1;travelDistance=0;bay=0;marker=0;marked=-10;flight=0;launched=-10;motor=0;heading=1;turned=-10;strongarmed=1;surge=0;glow=0;starclock=0;bassready=1;lowmidready=1;middleready=1;uppermidready=1;presenceready=1;airready=1;lastflash=-10;flashcount=0;
+per_frame_init_1=prev=time;armed=1;shoparmed=1;travelDistance=0;bay=0;marker=0;marked=-10;flight=0;launched=-10;motor=0;heading=1;turned=-10;strongarmed=1;surge=0;glow=0;starclock=0;bassready=1;lowmidready=1;middleready=1;uppermidready=1;presenceready=1;airready=1;bodyready=1;attackready=1;lastflash=-10;flashcount=0;
 per_frame_1=q1=min(.1,max(0,time-prev));prev=time;low=max(0,bass-bass_att);middle=max(0,mid-mid_att);
 per_frame_2=armed=max(armed,below(low,.12));kick=armed*above(low,.30);armed=armed*(1-kick);q2=kick;
 per_frame_3=shoparmed=max(shoparmed,below(middle,.09));snap=shoparmed*above(middle,.24);shoparmed=shoparmed*(1-snap);bay=bay+snap;glow=max(snap,glow*exp(-5*q1));q4=(-1)^bay*(.12+.29*(bay*.381966-int(bay*.381966)));q5=glow;q6=min(1,2*max(0,treb-treb_att));
@@ -26,17 +26,19 @@ per_frame_7=drive=min(1,1.9*low+1.4*middle);weight=max(weight*exp(-.83*q1),drive
 per_frame_8=follow=1-exp(-9*q1);lp=lp+(min(1,2.8*reg01)-lp)*follow;ln=ln+(min(1,2.8*reg02)-ln)*follow;rp=rp+(min(1,2.8*reg03)-rp)*follow;rn=rn+(min(1,2.8*reg04)-rn)*follow;q27=lp;q28=ln;q29=rp;q30=rn;
 // each channel packs eight signed waveform samples into one exact 24-bit shader value.
 per_frame_9=q31=reg05;q32=reg06;pcmpeak=max(max(reg01,reg02),max(reg03,reg04));q17=min(1,max(0,(pcmpeak-.00015)*22));spark=max(q6,spark*exp(-12*q1));q16=spark;
-// compare each spectrum region with its own recent level, so a sustained sound in another region cannot mask an accent.
+// compare each of the eight spectrum regions with its own recent level, so a sustained sound in another region cannot mask an accent.
 per_frame_10=energy=sqrt(reg11);bassavg=bassavg+(energy-bassavg)*(1-exp(-4*q1));rise=energy-bassavg;bassready=max(bassready,below(rise,max(.008,.22*bassavg)));hit=bassready*above(rise,max(.078,1.35*bassavg));bassready=bassready*(1-hit);anyhit=hit;
 per_frame_11=energy=sqrt(reg12);lowmidavg=lowmidavg+(energy-lowmidavg)*(1-exp(-4*q1));rise=energy-lowmidavg;lowmidready=max(lowmidready,below(rise,max(.008,.22*lowmidavg)));hit=lowmidready*above(rise,max(.078,1.35*lowmidavg));lowmidready=lowmidready*(1-hit);anyhit=max(anyhit,hit);
 per_frame_12=energy=sqrt(reg13);middleavg=middleavg+(energy-middleavg)*(1-exp(-4*q1));rise=energy-middleavg;middleready=max(middleready,below(rise,max(.008,.22*middleavg)));hit=middleready*above(rise,max(.078,1.35*middleavg));middleready=middleready*(1-hit);anyhit=max(anyhit,hit);
-per_frame_13=energy=sqrt(reg14);uppermidavg=uppermidavg+(energy-uppermidavg)*(1-exp(-4*q1));rise=energy-uppermidavg;uppermidready=max(uppermidready,below(rise,max(.008,.22*uppermidavg)));hit=uppermidready*above(rise,max(.078,1.35*uppermidavg));uppermidready=uppermidready*(1-hit);anyhit=max(anyhit,hit);
-per_frame_14=energy=sqrt(reg15);presenceavg=presenceavg+(energy-presenceavg)*(1-exp(-4*q1));rise=energy-presenceavg;presenceready=max(presenceready,below(rise,max(.008,.22*presenceavg)));hit=presenceready*above(rise,max(.078,1.35*presenceavg));presenceready=presenceready*(1-hit);anyhit=max(anyhit,hit);
-per_frame_15=energy=sqrt(reg16);airavg=airavg+(energy-airavg)*(1-exp(-4*q1));rise=energy-airavg;airready=max(airready,below(rise,max(.008,.22*airavg)));hit=airready*above(rise,max(.078,1.35*airavg));airready=airready*(1-hit);anyhit=max(anyhit,hit);
-per_frame_16=shift=sqrt(min(reg41,reg42));leadenergy=sqrt(reg43);shiftavg=shiftavg+(shift-shiftavg)*(1-exp(-6*q1));pick=above(shift,max(.115,.24*leadenergy))*above(shift,2.7*shiftavg);fire=max(anyhit,pick)*above(q17,.02)*(1-below(time-lastflash,.075));lastflash=if(fire,time,lastflash);flashcount=flashcount+fire;remaining=max(0,1-(time-lastflash)/.50);q18=remaining*remaining;q19=flashcount-4*int(flashcount/4);
+per_frame_13=energy=sqrt(reg17);bodyavg=bodyavg+(energy-bodyavg)*(1-exp(-4*q1));rise=energy-bodyavg;bodyready=max(bodyready,below(rise,max(.008,.22*bodyavg)));hit=bodyready*above(rise,max(.078,1.35*bodyavg));bodyready=bodyready*(1-hit);anyhit=max(anyhit,hit);
+per_frame_14=energy=sqrt(reg14);uppermidavg=uppermidavg+(energy-uppermidavg)*(1-exp(-4*q1));rise=energy-uppermidavg;uppermidready=max(uppermidready,below(rise,max(.008,.22*uppermidavg)));hit=uppermidready*above(rise,max(.078,1.35*uppermidavg));uppermidready=uppermidready*(1-hit);anyhit=max(anyhit,hit);
+per_frame_15=energy=sqrt(reg18);attackavg=attackavg+(energy-attackavg)*(1-exp(-4*q1));rise=energy-attackavg;attackready=max(attackready,below(rise,max(.008,.22*attackavg)));hit=attackready*above(rise,max(.078,1.35*attackavg));attackready=attackready*(1-hit);anyhit=max(anyhit,hit);
+per_frame_16=energy=sqrt(reg15);presenceavg=presenceavg+(energy-presenceavg)*(1-exp(-4*q1));rise=energy-presenceavg;presenceready=max(presenceready,below(rise,max(.008,.22*presenceavg)));hit=presenceready*above(rise,max(.078,1.35*presenceavg));presenceready=presenceready*(1-hit);anyhit=max(anyhit,hit);
+per_frame_17=energy=sqrt(reg16);airavg=airavg+(energy-airavg)*(1-exp(-4*q1));rise=energy-airavg;airready=max(airready,below(rise,max(.008,.22*airavg)));hit=airready*above(rise,max(.078,1.35*airavg));airready=airready*(1-hit);anyhit=max(anyhit,hit);
+per_frame_18=shift=sqrt(min(reg41,reg42));leadenergy=sqrt(reg43);shiftavg=shiftavg+(shift-shiftavg)*(1-exp(-6*q1));pick=above(shift,max(.115,.24*leadenergy))*above(shift,2.7*shiftavg);fire=max(anyhit,pick)*above(q17,.02)*(1-below(time-lastflash,.075));lastflash=if(fire,time,lastflash);flashcount=flashcount+fire;remaining=max(0,1-(time-lastflash)/.50);q18=remaining*remaining;q19=flashcount-4*int(flashcount/4);
 // the flash launches a short forward surge. integrate distance so the camera keeps the ground it covered.
-per_frame_17=rush=q18;travelDistance=travelDistance+q1*2.4*rush;q3=travelDistance;q20=q20+16*rush;motor=motor+q1*q20;q7=motor;
-per_frame_18=starclock=starclock+q1*q17*(.58+1.12*sqrt(q17)+1.65*surge+.50*glow+6*rush);q15=starclock;
+per_frame_19=rush=q18;travelDistance=travelDistance+q1*2.4*rush;q3=travelDistance;q20=q20+16*rush;motor=motor+q1*q20;q7=motor;
+per_frame_20=starclock=starclock+q1*q17*(.58+1.12*sqrt(q17)+1.65*surge+.50*glow+6*rush);q15=starclock;
 wavecode_0_enabled=1
 wavecode_0_samples=480
 wavecode_0_bSpectrum=0
@@ -65,13 +67,15 @@ wave_1_per_point3=r=if(equal(q14,0),.59,if(equal(q14,1),.22,1));g=if(equal(q14,0
 wave_1_per_point4=bin=int(sample*511+.5);start=equal(bin,0);power=.5*(value1^2+value2^2);
 wave_1_per_point5=reg11=if(start,0,reg11)+power*above(bin,0)*below(bin,4);
 wave_1_per_point6=reg12=if(start,0,reg12)+power*above(bin,3)*below(bin,11);
-wave_1_per_point7=reg13=if(start,0,reg13)+power*above(bin,10)*below(bin,32);
-wave_1_per_point8=reg14=if(start,0,reg14)+power*above(bin,31)*below(bin,85);
-wave_1_per_point9=reg15=if(start,0,reg15)+power*above(bin,84)*below(bin,180);
-wave_1_per_point10=reg16=if(start,0,reg16)+power*above(bin,179)*below(bin,512);
+wave_1_per_point7=reg13=if(start,0,reg13)+power*above(bin,10)*below(bin,19);
+wave_1_per_point8=reg17=if(start,0,reg17)+power*above(bin,18)*below(bin,32);
+wave_1_per_point9=reg14=if(start,0,reg14)+power*above(bin,31)*below(bin,52);
+wave_1_per_point10=reg18=if(start,0,reg18)+power*above(bin,51)*below(bin,85);
+wave_1_per_point11=reg15=if(start,0,reg15)+power*above(bin,84)*below(bin,180);
+wave_1_per_point12=reg16=if(start,0,reg16)+power*above(bin,179)*below(bin,512);
 // measure energy that moved between lead-frequency bins. a simple volume rise contributes little to both sides.
-wave_1_per_point11=level=sqrt(power);delta=level-megabuf(bin);megabuf(bin)=level;lead=above(bin,4)*below(bin,86);
-wave_1_per_point12=reg41=if(start,0,reg41)+lead*max(0,delta)^2;reg42=if(start,0,reg42)+lead*min(0,delta)^2;reg43=if(start,0,reg43)+lead*power;
+wave_1_per_point13=level=sqrt(power);delta=level-megabuf(bin);megabuf(bin)=level;lead=above(bin,4)*below(bin,86);
+wave_1_per_point14=reg41=if(start,0,reg41)+lead*max(0,delta)^2;reg42=if(start,0,reg42)+lead*min(0,delta)^2;reg43=if(start,0,reg43)+lead*power;
 // print one channel across a passing tread. the warp carries its imprint along the belt.
 wavecode_2_enabled=1
 wavecode_2_samples=480
@@ -153,7 +157,15 @@ warp_51=`float streak=smoothstep(tail,head,dist)*(1-smoothstep(head,head+.0015,d
 warp_52=`float3 starTint=.63+.37*cos(6.283*(starSeed+scatter*.23+.18*q5)+float3(.4,2.6,0));
 warp_53=`float tip=exp(-abs(dist-head)/(.001+.025*head)); float glint=q16*(.25+.75*scatter)*tip; float3 stars=q17*lerp(starTint,float3(.88,.97,1),glint)*core*saturate((.68+.32*q8+.45*q5)*streak+glint)*smoothstep(.018,.075,dist);
 warp_54=`float3 stamp=max(fresh*step(.05,p.y),neon*column*wallMask*pulse); stamp=lerp(stamp,stars,step(max(stamp.r,max(stamp.g,stamp.b)),max(stars.r,max(stars.g,stars.b)))); float oldPeak=max(memory.r,max(memory.g,memory.b)); float newPeak=max(stamp.r,max(stamp.g,stamp.b)); ret=lerp(memory,stamp,smoothstep(.0,.06,newPeak-oldPeak));
-warp_55=`}
+// stamp the opening into the feedback buffer. the corridor carries its outline outward.
+warp_55=`float3 flash=q19<.5?float3(.64,.015,1):(q19<1.5?float3(1,.012,.52):(q19<2.5?float3(.01,.94,1):float3(.96,1,.012)));
+warp_56=`float rim=max(ax/.119,p.y<0?-p.y/.088:p.y/.064);
+warp_57=`float border=abs(rim-1);
+warp_58=`float outline=1.12*exp(-15*border)+.24*exp(-5*border);
+warp_59=`float second=exp(-16*abs(rim-1.42));
+warp_60=`float3 imprint=flash*(outline+.90*second)*pow(q18,7);
+warp_61=`ret=saturate(max(ret,imprint)+.20*imprint);
+warp_62=`}
 comp_1=`shader_body
 comp_2=`{
 comp_3=`float2 center=float2(.5,.43);
@@ -221,5 +233,10 @@ comp_64=`light=lerp(float3(.009,.004,.017),light,detail);
 comp_65=`float3 foreground=saturate(light*lerp(.38,1.05,smoothstep(.06,.86,max(light.r,max(light.g,light.b)))));
 comp_66=`float3 flash=q19<.5?float3(.64,.015,1):(q19<1.5?float3(1,.012,.52):(q19<2.5?float3(.01,.94,1):float3(.96,1,.012)));
 comp_67=`float cover=smoothstep(.06,.78,max(light.r,max(light.g,light.b)));
-comp_68=`ret=saturate(foreground+q18*(1-cover)*flash);
-comp_69=`}
+comp_68=`float across=1-smoothstep(.095,.425,a);
+comp_69=`float vertical=p.y<0?-p.y/.065:p.y/.035;
+comp_70=`float portal=across*(1-smoothstep(1,4.6,vertical));
+comp_71=`float core=(1-smoothstep(.025,.19,a))*(1-smoothstep(.12,1.48,vertical));
+comp_72=`float3 burst=flash*portal*(1+.38*core)+.84*core*q18;
+comp_73=`ret=saturate(foreground+q18*(1-cover)*burst);
+comp_74=`}
